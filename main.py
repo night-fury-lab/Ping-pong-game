@@ -31,9 +31,15 @@ def main():
         engine.handle_input()
         engine.update()
         engine.render(SCREEN)
-
         pygame.display.flip()
+
+        # --- Check for Game Over ---
+        if engine.check_game_over():
+            running = False
+
+
         clock.tick(FPS)
+
 
     pygame.quit()
 
