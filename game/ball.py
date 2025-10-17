@@ -14,29 +14,36 @@ class Ball:
         self.velocity_x = random.choice([-5, 5])
         self.velocity_y = random.choice([-3, 3])
 
-    def move(self, player, ai):
+    def move(self, player, ai, paddle_sound=None, wall_sound=None):
         # Move ball
         self.x += self.velocity_x
         self.y += self.velocity_y
 
-        # Bounce off top/bottom walls
+        # --- Bounce off top/bottom walls ---
         if self.y <= 0 or self.y + self.height >= self.screen_height:
             self.velocity_y *= -1
+            if wall_sound:
+                wall_sound.play()
 
-        # --- Paddle collision check (more accurate) ---
+        # --- Paddle collision check ---
         ball_rect = self.rect()
         player_rect = player.rect()
         ai_rect = ai.rect()
 
-        # Check collision with player paddle
+        # Player paddle collision
         if ball_rect.colliderect(player_rect):
             self.x = player_rect.right  # reposition to avoid sticking
             self.velocity_x = abs(self.velocity_x)  # move right
+            if paddle_sound:
+                paddle_sound.play()
 
-        # Check collision with AI paddle
+        # AI paddle collision
         elif ball_rect.colliderect(ai_rect):
             self.x = ai_rect.left - self.width
             self.velocity_x = -abs(self.velocity_x)  # move left
+            if paddle_sound:
+                paddle_sound.play()
+
 
 
     def check_collision(self, player, ai):

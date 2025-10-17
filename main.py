@@ -23,25 +23,38 @@ engine = GameEngine(WIDTH, HEIGHT)
 def main():
     running = True
     while running:
-        SCREEN.fill(BLACK)
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 running = False
 
-        engine.handle_input()
-        engine.update()
+            # --- Handle menu input if game is over ---
+            if getattr(engine, "game_over", False):
+                if event.type == pygame.KEYDOWN:
+                    if event.key == pygame.K_ESCAPE:
+                        running = False
+                    elif event.key == pygame.K_3:
+                        engine.target_score = 2
+                        engine.reset_game()
+                    elif event.key == pygame.K_5:
+                        engine.target_score = 3
+                        engine.reset_game()
+                    elif event.key == pygame.K_7:
+                        engine.target_score = 4
+                        engine.reset_game()
+
+        # --- Only handle player input if not in menu ---
+        if not getattr(engine, "game_over", False):
+            engine.handle_input()
+            engine.update()
+
+        # Always render (so menu is visible)
         engine.render(SCREEN)
+
         pygame.display.flip()
-
-        # --- Check for Game Over ---
-        if engine.check_game_over():
-            running = False
-
-
         clock.tick(FPS)
 
-
     pygame.quit()
+
 
 if __name__ == "__main__":
     main()
